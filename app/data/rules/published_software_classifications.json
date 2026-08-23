@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "registry_name": "CDSCO Published Medical Device Software Classifications",
+    "jurisdiction": "India",
+    "regulatory_authority": "CDSCO",
+    "framework": "Medical Devices Rules, 2017",
+    "source_notice_date": "2021-09-13",
+    "current_guidance_date": "2026-07-21",
+    "internal_registry_version": "0.1.0",
+    "status": "ACTIVE"
+  },
+
+  "classifications": [
+    {
+      "rule_id": "CDSCO-SW-EXAMPLE-001",
+      "name": "Supporting software for root canal treatment",
+      "risk_class": "B",
+      "source": "CDSCO Classification of Medical Device pertaining to Software under MDR 2017",
+      "status": "ACTIVE"
+    },
+    {
+      "rule_id": "CDSCO-SW-EXAMPLE-002",
+      "name": "Ventilator software",
+      "risk_class": "C",
+      "source": "CDSCO Classification of Medical Device pertaining to Software under MDR 2017",
+      "status": "ACTIVE"
+    }
+  ]
+}

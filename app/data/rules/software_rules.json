@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "jurisdiction": "India",
+    "regulatory_authority": "CDSCO",
+    "framework": "Medical Devices Rules, 2017",
+    "internal_rule_version": "0.2.0",
+    "last_reviewed": "2026-08-23",
+    "status": "ACTIVE"
+  },
+
+  "authoritative_sources": [
+    {
+      "source_id": "SRC-MDR-2017",
+      "title": "Medical Devices Rules, 2017",
+      "authority": "Government of India / CDSCO",
+      "source_type": "REGULATION",
+      "status": "ACTIVE"
+    },
+    {
+      "source_id": "SRC-MDSW-2026",
+      "title": "Guidance Document on Medical Device Software under MDR-2017",
+      "authority": "CDSCO",
+      "document_number": "CDSCO/MD/GD/MDSW/01/2026",
+      "release_date": "2026-07-21",
+      "source_type": "GUIDANCE",
+      "status": "ACTIVE"
+    },
+    {
+      "source_id": "SRC-SW-2021",
+      "title": "Classification of Medical Device pertaining to Software under the provisions of Medical Devices Rules, 2017",
+      "authority": "CDSCO",
+      "release_date": "2021-09-13",
+      "source_type": "CLASSIFICATION_LIST",
+      "status": "REFERENCE"
+    }
+  ],
+
+  "risk_classes": {
+    "A": {
+      "risk_level": "Low Risk"
+    },
+    "B": {
+      "risk_level": "Low Moderate Risk"
+    },
+    "C": {
+      "risk_level": "Moderate High Risk"
+    },
+    "D": {
+      "risk_level": "High Risk"
+    }
+  },
+
+  "rules": [
+
+    {
+      "rule_id": "MDR-SW-001",
+      "rule_type": "DEVICE_LINKED_SOFTWARE",
+      "priority": 100,
+      "description": "Software that drives a medical device or influences the use of a medical device follows the same risk class as that device.",
+      "source_id": "SRC-MDSW-2026",
+      "status": "ACTIVE"
+    },
+
+    {
+      "rule_id": "MDR-SW-002",
+      "rule_type": "INDEPENDENT_SOFTWARE",
+      "priority": 90,
+      "description": "Medical Device Software independent of another medical device is classified in its own right using the applicable parameters in the First Schedule of MDR-2017.",
+      "source_id": "SRC-MDSW-2026",
+      "status": "ACTIVE"
+    },
+
+    {
+      "rule_id": "MDR-SW-003",
+      "rule_type": "RISK_CLASSIFICATION",
+      "priority": 80,
+      "description": "Medical Device Software is assigned a risk class based on its intended use and applicable First Schedule parameters.",
+      "source_id": "SRC-MDSW-2026",
+      "status": "ACTIVE"
+    },
+
+    {
+      "rule_id": "MDR-SW-004",
+      "rule_type": "HIGHER_CLASS_PRIORITY",
+      "priority": 70,
+      "description": "Where multiple applicable classification rules produce different risk classes, the rule resulting in the higher classification is applied.",
+      "source_id": "SRC-MDR-2017",
+      "status": "ACTIVE"
+    },
+
+    {
+      "rule_id": "MDR-SW-005",
+      "rule_type": "REVIEW_REQUIRED",
+      "priority": 10,
+      "description": "Where available information is insufficient to establish the applicable classification, the system must not infer a final risk class and must route the assessment for review.",
+      "source_id": "SRC-MDSW-2026",
+      "status": "ACTIVE"
+    }
+
+  ]
+}

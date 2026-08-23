@@ -1,0 +1,37 @@
+{
+  "documents": [
+    {
+      "document_id": "CDSCO-MDSW-2026",
+      "title": "Guidance Document on Medical Device Software under MDR-2017",
+      "authority": "CDSCO",
+      "jurisdiction": "India",
+      "document_type": "GUIDANCE",
+      "release_date": "2026-07-21",
+      "source_url": "https://www.cdsco.gov.in/",
+      "status": "ACTIVE",
+      "priority": 100
+    },
+    {
+      "document_id": "CDSCO-MDR-2017",
+      "title": "Medical Devices Rules, 2017",
+      "authority": "CDSCO",
+      "jurisdiction": "India",
+      "document_type": "REGULATION",
+      "release_date": "2017-01-31",
+      "source_url": "https://cdsco.gov.in/",
+      "status": "ACTIVE",
+      "priority": 100
+    },
+    {
+      "document_id": "CDSCO-SW-2021",
+      "title": "Classification of Medical Device pertaining to Software under the provisions of Medical Devices Rules 2017",
+      "authority": "CDSCO",
+      "jurisdiction": "India",
+      "document_type": "CLASSIFICATION_LIST",
+      "release_date": "2021-09-13",
+      "source_url": "https://cdsco.gov.in/",
+      "status": "REFERENCE",
+      "priority": 90
+    }
+  ]
+}

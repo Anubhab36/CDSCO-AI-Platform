@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "registry_name": "CDSCO Medical Device Software Classification Rules",
+    "jurisdiction": "India",
+    "regulatory_authority": "CDSCO",
+    "framework": "Medical Devices Rules, 2017",
+    "internal_version": "0.1.0",
+    "status": "DRAFT"
+  },
+
+  "rules": [
+    {
+      "rule_id": "MDR-SW-DEVICE-LINKED",
+      "rule_type": "DEVICE_LINKED_SOFTWARE",
+      "priority": 100,
+      "conditions": {
+        "software_relationship": [
+          "drives_device",
+          "influences_device_use"
+        ]
+      },
+      "outcome": {
+        "classification_method": "SAME_AS_ASSOCIATED_DEVICE"
+      },
+      "requires_associated_device_class": true,
+      "source_id": "SRC-MDSW-2026",
+      "status": "ACTIVE"
+    },
+
+    {
+      "rule_id": "MDR-SW-INDEPENDENT",
+      "rule_type": "INDEPENDENT_SOFTWARE",
+      "priority": 90,
+      "conditions": {
+        "software_relationship": [
+          "independent"
+        ]
+      },
+      "outcome": {
+        "classification_method": "CLASSIFY_IN_OWN_RIGHT"
+      },
+      "requires_associated_device_class": false,
+      "source_id": "SRC-MDSW-2026",
+      "status": "ACTIVE"
+    },
+
+    {
+      "rule_id": "MDR-SW-INSUFFICIENT-EVIDENCE",
+      "rule_type": "REVIEW_REQUIRED",
+      "priority": 10,
+      "conditions": {
+        "required_information_missing": true
+      },
+      "outcome": {
+        "classification_method": "HUMAN_REVIEW"
+      },
+      "source_id": "SRC-MDSW-2026",
+      "status": "ACTIVE"
+    }
+  ]
+}

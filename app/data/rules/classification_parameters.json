@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "registry_name": "CDSCO Medical Device Software Classification Parameters",
+    "jurisdiction": "India",
+    "regulatory_authority": "CDSCO",
+    "framework": "Medical Devices Rules, 2017",
+    "internal_version": "0.1.0",
+    "status": "DRAFT"
+  },
+
+  "parameters": [
+    {
+      "parameter_id": "INTENDED_PURPOSE",
+      "name": "Intended Medical Purpose",
+      "description": "The intended medical purpose of the software.",
+      "required": true
+    },
+    {
+      "parameter_id": "SOFTWARE_RELATIONSHIP",
+      "name": "Software Relationship to Medical Device",
+      "description": "Whether the software drives, influences, or is independent of another medical device.",
+      "required": true
+    },
+    {
+      "parameter_id": "HEALTHCARE_SITUATION",
+      "name": "Healthcare Situation",
+      "description": "The healthcare situation in which the software is intended to be used.",
+      "required": true
+    },
+    {
+      "parameter_id": "SIGNIFICANCE_OF_INFORMATION",
+      "name": "Significance of Information",
+      "description": "The role and significance of the information produced by the software in the relevant healthcare decision process.",
+      "required": true
+    },
+    {
+      "parameter_id": "USER",
+      "name": "Intended User",
+      "description": "The intended user of the medical device software.",
+      "required": true
+    },
+    {
+      "parameter_id": "AUTOMATION",
+      "name": "Degree of Automation",
+      "description": "The degree to which the software performs its intended function automatically.",
+      "required": false
+    }
+  ]
+}
