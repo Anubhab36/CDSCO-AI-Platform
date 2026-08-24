@@ -1,8 +1,13 @@
+from pathlib import Path
 import os
 
 from google import genai
 
+from dotenv import load_dotenv
 
+load_dotenv(
+    Path(__file__).resolve().parents[2] / ".env"
+)
 PRIMARY_MODEL = "gemini-3.7-flash"
 FALLBACK_MODEL = "gemini-3.6-flash"
 

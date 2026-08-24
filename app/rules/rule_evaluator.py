@@ -76,6 +76,15 @@ def normalize_software_relationship(
     return "unknown"
 
 
+def _get_provenance(rule: dict) -> dict:
+    """
+    Return the structured regulatory provenance
+    attached to a classification rule.
+    """
+
+    return rule.get("provenance", {})
+
+
 def evaluate_classification_rules(
     assessment: AssessmentRequest
 ) -> dict:
@@ -127,6 +136,8 @@ def evaluate_classification_rules(
             ) != "DEVICE_LINKED_SOFTWARE":
                 continue
 
+            provenance = _get_provenance(rule)
+
             return {
                 "status": "MATCHED",
                 "rule_id": rule.get(
@@ -150,9 +161,10 @@ def evaluate_classification_rules(
                         False
                     )
                 ),
-                "source_id": rule.get(
+                "source_id": provenance.get(
                     "source_id"
                 ),
+                "provenance": provenance,
                 "reason": (
                     "The software description indicates "
                     "a relationship with a medical device. "
@@ -175,6 +187,8 @@ def evaluate_classification_rules(
             ) != "INDEPENDENT_SOFTWARE":
                 continue
 
+            provenance = _get_provenance(rule)
+
             return {
                 "status": "MATCHED",
                 "rule_id": rule.get(
@@ -198,9 +212,10 @@ def evaluate_classification_rules(
                         False
                     )
                 ),
-                "source_id": rule.get(
+                "source_id": provenance.get(
                     "source_id"
                 ),
+                "provenance": provenance,
                 "reason": (
                     "The software description indicates "
                     "independent operation. The software "
@@ -221,6 +236,8 @@ def evaluate_classification_rules(
         ) != "REVIEW_REQUIRED":
             continue
 
+        provenance = _get_provenance(rule)
+
         return {
             "status": "REQUIRES_REVIEW",
             "rule_id": rule.get(
@@ -239,9 +256,10 @@ def evaluate_classification_rules(
             ),
             "risk_classification": "UNKNOWN",
             "requires_associated_device_class": False,
-            "source_id": rule.get(
+            "source_id": provenance.get(
                 "source_id"
             ),
+            "provenance": provenance,
             "reason": (
                 "The available software relationship "
                 "information is insufficient to determine "
@@ -257,6 +275,7 @@ def evaluate_classification_rules(
         "risk_classification": "UNKNOWN",
         "requires_associated_device_class": False,
         "source_id": None,
+        "provenance": {},
         "reason": (
             "No applicable active classification "
             "rule was found."

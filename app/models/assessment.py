@@ -22,6 +22,22 @@ class AssessmentRequest(BaseModel):
         description="Description of how the software operates in relation to a medical device."
     )
 
+    associated_device_class: Optional[
+        Literal[
+            "A",
+            "B",
+            "C",
+            "D",
+            "UNKNOWN"
+        ]
+    ] = Field(
+        default="UNKNOWN",
+        description=(
+            "Risk class of the associated medical device "
+            "for software that drives or influences that device."
+        )
+    )
+
     software_type_indicator: Optional[
         Literal["SaMD", "SiMD", "UNKNOWN"]
     ] = Field(

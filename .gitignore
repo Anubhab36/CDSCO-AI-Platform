@@ -39,3 +39,5 @@ Thumbs.db
 app/rag/documents/
 app/rag/chunks/
 app/rag/vector_store/
+
+.env

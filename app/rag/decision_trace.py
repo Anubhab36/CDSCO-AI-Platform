@@ -14,6 +14,11 @@ def build_decision_trace(
     decision trace.
     """
 
+    provenance = risk_result.get(
+        "provenance",
+        {}
+    )
+
     return DecisionTrace(
         assessment_id=assessment_id,
 
@@ -48,6 +53,36 @@ def build_decision_trace(
         reason=risk_result.get(
             "reason",
             ""
+        ),
+
+        source_document_id=provenance.get(
+            "source_document_id"
+        ),
+
+        source_title=provenance.get(
+            "source_title"
+        ),
+
+        source_type=provenance.get(
+            "source_type"
+        ),
+
+        source_provision=provenance.get(
+            "provision"
+        ),
+
+        source_page=provenance.get(
+            "source_page"
+        ),
+
+        match_type=risk_result.get(
+            "match_type",
+            "NONE"
+        ),
+
+        match_confidence=risk_result.get(
+            "match_confidence",
+            0.0
         ),
 
         evidence=evidence_package.evidence

@@ -5,7 +5,11 @@ from pathlib import Path
 import faiss
 import numpy as np
 from google import genai
+from dotenv import load_dotenv
 
+load_dotenv(
+    Path(__file__).resolve().parents[2] / ".env"
+)
 
 RAG_DIR = Path(__file__).resolve().parent
 

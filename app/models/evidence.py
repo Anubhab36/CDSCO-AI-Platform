@@ -20,6 +20,11 @@ class RegulatoryEvidence(BaseModel):
 
     text: str
 
+    # Regulatory provenance
+    source_title: str | None = None
+    source_type: str | None = None
+    provision: str | None = None
+
 
 class RegulatoryEvidencePackage(BaseModel):
     """
