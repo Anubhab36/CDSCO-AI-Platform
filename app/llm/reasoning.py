@@ -1,66 +1,14 @@
-from pathlib import Path
-import os
-
-from google import genai
-
-from dotenv import load_dotenv
-
-load_dotenv(
-    Path(__file__).resolve().parents[2] / ".env"
-)
-PRIMARY_MODEL = "gemini-3.7-flash"
-FALLBACK_MODEL = "gemini-3.6-flash"
-
-SYSTEM_INSTRUCTION = """
-You are a regulatory analysis assistant for an Indian
-medical-device software assessment system.
-
-Your role is limited to interpreting and summarizing
-the regulatory evidence supplied to you.
-
-You MUST follow these rules:
-
-1. Do not invent regulatory requirements.
-2. Do not invent CDSCO classifications.
-3. Do not override deterministic rule-engine results.
-4. Use only the supplied regulatory evidence.
-5. Clearly distinguish evidence from interpretation.
-6. If the evidence is insufficient, state that the
-   matter requires human regulatory review.
-7. Preserve document identifiers and page references
-   supplied in the evidence.
-8. Do not treat semantic similarity alone as proof
-   that a regulatory rule applies.
-"""
-
-
-def create_client():
-    """
-    Create the Gemini client from GEMINI_API_KEY.
-    """
-
-    api_key = os.getenv(
-        "GEMINI_API_KEY"
-    )
-
-    if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY environment variable "
-            "is not configured."
-        )
-
-    return genai.Client(
-        api_key=api_key
-    )
-
-
 def build_reasoning_prompt(
     assessment: dict,
     deterministic_result: dict,
     evidence: list[dict]
 ) -> str:
     """
-    Build a constrained reasoning prompt.
+    Build a constrained regulatory interpretation prompt.
+
+    This function is retained for compatibility and future
+    local-LLM use. The production explanation path below
+    does not invoke an LLM.
     """
 
     evidence_text = "\n\n".join(
@@ -68,16 +16,15 @@ def build_reasoning_prompt(
             (
                 f"Document: {item.get('document_id')}\n"
                 f"Page: {item.get('page_number')}\n"
-                f"Similarity: "
-                f"{item.get('similarity_score')}\n"
-                f"Text:\n{item.get('text')}"
+                f"Similarity: {item.get('similarity_score')}\n"
+                f"Text:\n{item.get('text', '')[:1200]}"
             )
-            for item in evidence
+            for item in evidence[:3]
         ]
     )
 
     return f"""
-ASSESSMENT
+REGULATORY ASSESSMENT
 
 Product:
 {assessment.get("product_name")}
@@ -88,38 +35,51 @@ Intended medical purpose:
 Software role:
 {assessment.get("software_role")}
 
-
-DETERMINISTIC ENGINE RESULT
-
+DETERMINISTIC RESULT:
 {deterministic_result}
 
-
-RETRIEVED CDSCO EVIDENCE
-
+REGULATORY EVIDENCE:
 {evidence_text}
-
-
-TASK
-
-Provide a structured regulatory interpretation with
-the following sections:
-
-1. Assessment Summary
-2. Deterministic Result
-3. Regulatory Evidence
-4. Interpretation
-5. Uncertainties
-6. Human Review Requirements
-
-The deterministic result is authoritative for the
-classification decision.
-
-Do not change, replace, or infer a different
-classification from the deterministic result.
-
-If evidence is insufficient, explicitly state that
-human regulatory review is required.
 """
+
+
+def _format_evidence(evidence: list[dict]) -> str:
+    """
+    Format retrieved evidence without treating similarity
+    as proof of regulatory applicability.
+    """
+
+    if not evidence:
+        return (
+            "No regulatory evidence was retrieved. "
+            "Human regulatory review is required."
+        )
+
+    sections = []
+
+    for index, item in enumerate(evidence[:3], 1):
+
+        document_id = item.get(
+            "document_id",
+            "Unknown document"
+        )
+
+        page = item.get(
+            "page_number",
+            "Unknown"
+        )
+
+        text = (
+            item.get("text", "")
+            .strip()
+        )
+
+        sections.append(
+            f"{index}. {document_id}, page {page}\n"
+            f"   {text}"
+        )
+
+    return "\n\n".join(sections)
 
 
 def generate_regulatory_reasoning(
@@ -128,60 +88,139 @@ def generate_regulatory_reasoning(
     evidence: list[dict]
 ) -> str:
     """
-    Generate a regulatory explanation using Gemini.
+    Generate a fast, deterministic regulatory explanation.
 
-    The model receives the deterministic result and
-    retrieved regulatory evidence as context.
+    The rule engine remains authoritative.
+    Retrieved evidence is presented as supporting evidence only.
 
-    The LLM may explain the result but must not
-    override the deterministic classification.
+    No local LLM is invoked in this production path.
     """
 
-    client = create_client()
+    product_name = assessment.get(
+        "product_name",
+        "Not specified"
+    )
 
-    prompt = build_reasoning_prompt(
-        assessment,
-        deterministic_result,
+    medical_purpose = assessment.get(
+        "intended_medical_purpose",
+        "Not specified"
+    )
+
+    software_role = assessment.get(
+        "software_role"
+    ) or "Not specified"
+
+    status = deterministic_result.get(
+        "status",
+        "UNKNOWN"
+    )
+
+    risk_classification = deterministic_result.get(
+        "risk_classification",
+        "UNKNOWN"
+    )
+
+    rule_id = deterministic_result.get(
+        "rule_id"
+    ) or "Not specified"
+
+    decision_method = deterministic_result.get(
+        "decision_method",
+        "Not specified"
+    )
+
+    reason = deterministic_result.get(
+        "reason",
+        "No deterministic reason was supplied."
+    )
+
+    source = deterministic_result.get(
+        "source"
+    ) or "Not specified"
+
+    evidence_text = _format_evidence(
         evidence
     )
 
-    models_to_try = [
-        PRIMARY_MODEL,
-        FALLBACK_MODEL
-    ]
+    if status == "REQUIRES_REVIEW":
 
-    last_error = None
+        review_statement = (
+            "Human regulatory review is required because "
+            "the deterministic engine did not produce a "
+            "final classification."
+        )
 
-    for model_name in models_to_try:
+    elif status == "DETERMINED":
 
-        try:
+        review_statement = (
+            "The deterministic engine produced a "
+            "determined classification. This explanation "
+            "does not independently determine whether any "
+            "additional regulatory review is required."
+        )
 
-            print(
-                f"Trying Gemini model: {model_name}"
-            )
+    else:
 
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config={
-                    "system_instruction":
-                        SYSTEM_INSTRUCTION
-                }
-            )
+        review_statement = (
+            "The deterministic status is not recognized "
+            "as a final determination. Human regulatory "
+            "review is required."
+        )
 
-            if response.text:
-                return response.text
+    return f"""1. Assessment Summary
 
-        except Exception as error:
+Product: {product_name}
 
-            last_error = error
+Intended medical purpose: {medical_purpose}
 
-            print(
-                f"Model {model_name} failed: "
-                f"{error}"
-            )
+Software role: {software_role}
 
-    raise RuntimeError(
-        "All configured Gemini reasoning models "
-        "failed."
-    ) from last_error
+
+2. Deterministic Result
+
+Status: {status}
+
+Risk classification: {risk_classification}
+
+Rule ID: {rule_id}
+
+Decision method: {decision_method}
+
+Deterministic reason: {reason}
+
+Source: {source}
+
+
+3. Regulatory Evidence
+
+{evidence_text}
+
+
+4. Interpretation
+
+The risk classification and decision status reported above
+are taken directly from the deterministic rule engine.
+
+The retrieved CDSCO material is provided as supporting
+regulatory evidence. Retrieval similarity alone is not
+treated as proof that a particular regulatory provision
+applies to the assessment.
+
+No classification has been inferred or changed from the
+deterministic result.
+
+
+5. Uncertainties
+
+The explanation is limited to the information supplied by
+the assessment, deterministic engine, and retrieved
+regulatory evidence.
+
+Additional regulatory facts not present in those sources
+have not been inferred.
+
+
+6. Human Review Requirements
+
+{review_statement}
+"""

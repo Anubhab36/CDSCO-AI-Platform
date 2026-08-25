@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDSCO AI Platform</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>CDSCO AI Platform</h1>
+        <p>Medical Device Software Regulatory Assessment</p>
+    </div>
+
+    <span id="apiStatus" class="status">Checking API...</span>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <h2>Regulatory Assessment</h2>
+        <p class="muted">
+            Provide the characteristics of the medical device software.
+            The deterministic regulatory engine will determine the classification,
+            while the local AI provides supporting interpretation.
+        </p>
+
+        <form id="assessmentForm">
+
+            <div class="form-group">
+                <label for="product_name">Product name</label>
+                <input
+                    id="product_name"
+                    name="product_name"
+                    type="text"
+                    required
+                    placeholder="Example Medical Imaging Software"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="intended_medical_purpose">
+                    Intended medical purpose
+                </label>
+                <textarea
+                    id="intended_medical_purpose"
+                    name="intended_medical_purpose"
+                    rows="4"
+                    required
+                    placeholder="Describe the intended medical purpose..."
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="software_role">Software role</label>
+                <textarea
+                    id="software_role"
+                    name="software_role"
+                    rows="3"
+                    placeholder="Describe how the software operates in relation to a medical device..."
+                ></textarea>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="software_type_indicator">
+                        Software type
+                    </label>
+                    <select id="software_type_indicator">
+                        <option value="UNKNOWN">Unknown</option>
+                        <option value="SaMD">SaMD</option>
+                        <option value="SiMD">SiMD</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="associated_device_class">
+                        Associated device class
+                    </label>
+                    <select id="associated_device_class">
+                        <option value="UNKNOWN">Unknown</option>
+                        <option value="A">Class A</option>
+                        <option value="B">Class B</option>
+                        <option value="C">Class C</option>
+                        <option value="D">Class D</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="significance_of_information">
+                        Significance of information
+                    </label>
+                    <select id="significance_of_information">
+                        <option value="UNKNOWN">Unknown</option>
+                        <option value="Inform">Inform</option>
+                        <option value="Drive Clinical Management">
+                            Drive Clinical Management
+                        </option>
+                        <option value="Treat or Diagnose">
+                            Treat or Diagnose
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="healthcare_situation">
+                        Healthcare situation
+                    </label>
+                    <select id="healthcare_situation">
+                        <option value="UNKNOWN">Unknown</option>
+                        <option value="Non-Serious">Non-Serious</option>
+                        <option value="Serious">Serious</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="target_user">Target user</label>
+                    <select id="target_user">
+                        <option value="UNKNOWN">Unknown</option>
+                        <option value="Healthcare Professional">
+                            Healthcare Professional
+                        </option>
+                        <option value="Trained User">
+                            Trained User
+                        </option>
+                        <option value="Non-Clinical User">
+                            Non-Clinical User
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="operating_environment">
+                        Operating environment
+                    </label>
+                    <select id="operating_environment">
+                        <option value="UNKNOWN">Unknown</option>
+                        <option value="Clinical">Clinical</option>
+                        <option value="Home">Home</option>
+                        <option value="Remote">Remote</option>
+                        <option value="Cloud-Based">Cloud-Based</option>
+                        <option value="Embedded">Embedded</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="degree_of_automation">
+                        Degree of automation
+                    </label>
+                    <select id="degree_of_automation">
+                        <option value="UNKNOWN">Unknown</option>
+                        <option value="Manual">Manual</option>
+                        <option value="Assisted">Assisted</option>
+                        <option value="Semi-Automated">
+                            Semi-Automated
+                        </option>
+                        <option value="Fully Automated">
+                            Fully Automated
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button id="submitButton" type="submit">
+                Run Regulatory Assessment
+            </button>
+
+        </form>
+
+        <div id="errorBox" class="error hidden"></div>
+    </section>
+
+    <section id="resultSection" class="hidden">
+
+        <div class="result-header card">
+            <div>
+                <p class="eyebrow">Assessment Result</p>
+                <h2 id="resultProduct">-</h2>
+            </div>
+
+            <span id="resultStatus" class="result-status">-</span>
+        </div>
+
+        <div class="result-grid">
+
+            <div class="metric card">
+                <span>Software Classification</span>
+                <strong id="softwareClassification">-</strong>
+            </div>
+
+            <div class="metric card">
+                <span>Risk Classification</span>
+                <strong id="riskClassification">-</strong>
+            </div>
+
+            <div class="metric card">
+                <span>Decision Method</span>
+                <strong id="decisionMethod">-</strong>
+            </div>
+
+            <div class="metric card">
+                <span>Rule ID</span>
+                <strong id="ruleId">-</strong>
+            </div>
+
+        </div>
+
+        <section class="card">
+            <h2>Decision Reason</h2>
+            <p id="decisionReason"></p>
+        </section>
+
+        <section class="card">
+            <h2>Regulatory Evidence</h2>
+            <div id="evidenceList"></div>
+        </section>
+
+        <section class="card">
+            <h2>AI Regulatory Interpretation</h2>
+            <pre id="llmReasoning" class="reasoning"></pre>
+        </section>
+
+        <section class="card">
+            <h2>Decision Trace</h2>
+            <pre id="decisionTrace" class="trace"></pre>
+        </section>
+
+    </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+
+</body>
+</html>

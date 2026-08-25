@@ -75,14 +75,18 @@ def run_final_assessment(
     # -----------------------------------------
 
     rag_query = (
-        f"Medical device software classification. "
-        f"Product: {assessment.product_name}. "
-        f"Intended medical purpose: "
-        f"{assessment.intended_medical_purpose}. "
-        f"Software role: "
-        f"{assessment.software_role or 'Not specified'}."
-    )
-
+    f"Medical device software classification and "
+    f"risk classification under CDSCO. "
+    f"Standalone MDSW SaMD risk classification, "
+    f"Table 2, significance of information, "
+    f"healthcare situation, intended purpose, "
+    f"First Schedule of MDR-2017. "
+    f"Product: {assessment.product_name}. "
+    f"Intended medical purpose: "
+    f"{assessment.intended_medical_purpose}. "
+    f"Software role: "
+    f"{assessment.software_role or 'Not specified'}."
+)
     # -----------------------------------------
     # 4. Retrieve CDSCO evidence
     # -----------------------------------------

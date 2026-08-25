@@ -72,7 +72,8 @@ def health_check():
         "software assessment pipeline. "
         "Deterministic rules determine the regulatory "
         "classification, while RAG retrieves supporting "
-        "evidence and Gemini provides explanatory reasoning."
+        "evidence and the explanation layer provides "
+        "regulatory interpretation."
     )
 )
 def create_assessment(

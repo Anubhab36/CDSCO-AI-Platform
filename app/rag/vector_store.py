@@ -1,9 +1,9 @@
 import json
-import os
 from pathlib import Path
 
 import faiss
-from google import genai
+import numpy as np
+import requests
 
 
 CHUNKS_FILE = (
@@ -14,21 +14,16 @@ CHUNKS_FILE = (
 
 VECTOR_DIR = (
     Path(__file__).resolve().parent
-    / "vector_store"
+    / "vector_store_local"
 )
 
-INDEX_FILE = (
-    VECTOR_DIR / "regulatory.index"
-)
+INDEX_FILE = VECTOR_DIR / "regulatory.index"
 
-METADATA_FILE = (
-    VECTOR_DIR / "metadata.json"
-)
+METADATA_FILE = VECTOR_DIR / "metadata.json"
 
+OLLAMA_URL = "http://localhost:11434/api/embed"
 
-EMBEDDING_MODEL = (
-    "gemini-embedding-001"
-)
+EMBEDDING_MODEL = "all-minilm"
 
 
 def load_chunks() -> list[dict]:
@@ -49,34 +44,11 @@ def load_chunks() -> list[dict]:
         return json.load(file)
 
 
-def create_client():
-    """
-    Create Gemini API client using the
-    GEMINI_API_KEY environment variable.
-    """
-
-    api_key = os.getenv(
-        "GEMINI_API_KEY"
-    )
-
-    if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY environment variable "
-            "is not configured."
-        )
-
-    return genai.Client(
-        api_key=api_key
-    )
-
-
 def generate_embeddings(
-    client,
     texts: list[str]
 ):
     """
-    Generate Gemini embeddings for a list
-    of regulatory text chunks.
+    Generate local embeddings using Ollama.
     """
 
     embeddings = []
@@ -85,16 +57,29 @@ def generate_embeddings(
 
         print(
             f"Embedding "
-            f"{index + 1}/{len(texts)}"
+            f"{index + 1}/{len(texts)}",
+            flush=True
         )
 
-        response = client.models.embed_content(
-            model=EMBEDDING_MODEL,
-            contents=text
+        response = requests.post(
+            OLLAMA_URL,
+            json={
+                "model": EMBEDDING_MODEL,
+                "input": text
+            },
+            timeout=120
         )
+
+        if not response.ok:
+            print("Ollama error:")
+            print(response.text)
+
+        response.raise_for_status()
+
+        data = response.json()
 
         embeddings.append(
-            response.embeddings[0].values
+            data["embeddings"][0]
         )
 
     return embeddings
@@ -109,19 +94,14 @@ def build_vector_store():
             "No regulatory chunks available."
         )
 
-    client = create_client()
-
     texts = [
         chunk["text"]
         for chunk in chunks
     ]
 
     embeddings = generate_embeddings(
-        client,
         texts
     )
-
-    import numpy as np
 
     embedding_matrix = np.array(
         embeddings,
@@ -161,7 +141,6 @@ def build_vector_store():
         "w",
         encoding="utf-8"
     ) as file:
-
         json.dump(
             chunks,
             file,
@@ -175,18 +154,15 @@ def build_vector_store():
     )
 
     print(
-        f"Vectors stored: "
-        f"{index.ntotal}"
+        f"Vectors stored: {index.ntotal}"
     )
 
     print(
-        f"Index saved to: "
-        f"{INDEX_FILE}"
+        f"Index saved to: {INDEX_FILE}"
     )
 
     print(
-        f"Metadata saved to: "
-        f"{METADATA_FILE}"
+        f"Metadata saved to: {METADATA_FILE}"
     )
 
 
